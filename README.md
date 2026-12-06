@@ -6,13 +6,12 @@
 
 **Ein Fluchtreflex aus dem Fliegenkonnektom. Ein Sensor. Eine einfache Ausgabe.**
 
-Ein Forschungsprototyp für neuronale Robotik auf dem Raspberry Pi 3B+.
+Ein Forschungsprototyp für neuronale Robotik. Der aktuelle Testaufbau nutzt einen Raspberry Pi 5.
 
 ![Status: Vorbereitung](https://img.shields.io/badge/Status-Vorbereitung-e5a84b?style=flat-square)
 [![CI](https://github.com/dj-nic/neuro-fly/actions/workflows/ci.yml/badge.svg)](https://github.com/dj-nic/neuro-fly/actions/workflows/ci.yml)
 ![Python: 3.12 getestet](https://img.shields.io/badge/Python-3.12_getestet-58a6ff?style=flat-square&logo=python&logoColor=white)
 ![Simulation: Brian2](https://img.shields.io/badge/Simulation-Brian2-8b7cf8?style=flat-square)
-![Zielplattform: Pi 3B+](https://img.shields.io/badge/Zielplattform-Pi_3B%2B-e66b91?style=flat-square&logo=raspberrypi&logoColor=white)
 
 [Schnellstart](#schnellstart) · [Ergebnisse](#bisherige-ergebnisse) · [Projektstand](STATUS.md) · [Mitmachen](CONTRIBUTING.md)
 
@@ -32,14 +31,12 @@ motorische Ausgabe soll eine sichtbare Reaktion auslösen, zunächst vermutlich
 über eine LED oder einen anderen einfachen physischen Ausgang.
 
 > [!IMPORTANT]
-> **Aktuell: Software-Demonstrator ohne Hardware.** Der separate
-> NeuroHex-Referenzkern wurde mit echten Connectome-Daten geprüft; ein eigener
-> Mock-Sensor- und Mock-Ausgangspfad ist implementiert. Eine Kamera
-> und ein Servo sind nicht mehr eingeplant. Testweise soll ein Leap Motion
-> Handbewegungen liefern; er ersetzt keinen echten Abstandssensor. Ob dessen
-> Tracking-Runtime auf unserem Pi 3B+ funktioniert, ist offen. Als spätere
-> Sensoroptionen bleiben ToF oder Ultraschall im Gespräch; beim einfachen
-> physischen Ausgang kommen LED oder Alternativen infrage.
+> **Aktueller Testaufbau auf dem Pi 5:** Der Leap Motion der ersten Generation
+> liefert IR-Bilder und wurde mit OpenLeap/Mercury live getestet. Der MG996R
+> auf GPIO18 wurde separat kalibriert. Der Live-Einstiegspunkt verbindet
+> Stereo-Handtiefe mit dem neuronalen Kern und protokolliert die Reflexausgabe.
+> Laser/ToF bleibt für diesen Aufbau ungenutzt.
+> Die Ergebnisse für den Pi 5 stehen in [STATUS.md](STATUS.md).
 
 ## Vom Reiz zur sichtbaren Reaktion
 
@@ -72,8 +69,8 @@ klären.
 | Matrix, Verbindungsliste und neuronale Gruppen prüfen | 992 Neuronen · 1.308 gerichtete Verbindungen |
 | NeuroHex-Referenzkern mit synthetischem Annäherungsreiz ausführen | Reflexprüfung bestanden |
 | Unter begrenztem CPU-Zeitbudget messen | 9 Läufe · 315 Simulationsschritte dokumentiert |
-| Mock-Sensor → echtes SNN → Mock-Ausgang | Unter WSL mit echten Connectome-Daten geprüft |
-| Pi 3B+, Abstandssensor und einfacher physischer Ausgang integrieren | Noch offen |
+| Mock-Sensor → echtes SNN → Mock-Ausgang | Unter WSL und auf dem Pi 5 mit echten Connectome-Daten geprüft |
+| Pi 5 und Leap Motion | IR-Bildstrom und Live-Handerkennung geprüft |
 
 Leap-Motion- und Pi-Vorbereitung sind in [docs/PI_SETUP_LEAP.md](docs/PI_SETUP_LEAP.md)
 beschrieben. Das Diagnoseprogramm prüft USB-Erkennung und SDK-Status; mit
@@ -83,7 +80,8 @@ installierter LeapC-Runtime kann es zusätzlich echte Tracking-Frames testen.
 
 **Getestet:** Linux x86_64, Python 3.12, GCC/G++. Erforderlich sind außerdem
 Git, Python-`venv` und Internetzugriff auf GitHub, PyPI und Virtual Fly Brain.
-Die Paketkombination ist noch nicht auf ARM validiert.
+Für den Pi 5 sind die lokalen Voraussetzungen und gemessenen Laufzeiten
+in [STATUS.md](STATUS.md) dokumentiert.
 
 ```bash
 git clone https://github.com/dj-nic/neuro-fly.git

@@ -1,8 +1,9 @@
 # Raspberry Pi und Leap Motion: Einrichtungs- und Prüfplan
 
-Stand: 16.11.2026. Das ist ein Arbeitsplan, keine bestätigte Pi- oder
-Hardwareinstallation. Noch ist weder ein Raspberry Pi noch ein Leap-Motion-
-Controller mit diesem Projekt getestet.
+Stand: 01.12.2026. Am Raspberry Pi 5 (Debian 13, ARM64) wurden Leap Motion
+der ersten Generation, NeuroHex und Servo gemeinsam getestet. Den aktuellen
+Servo-Teststand und die offenen Prüfungen beschreibt [STATUS.md](../STATUS.md).
+Die früheren Diagnoseschritte unten sind für die Fehlersuche erhalten.
 
 ## Was für den Leap Motion bekannt ist
 
@@ -17,8 +18,8 @@ für Linux offiziell Ubuntu 22.04 auf x86_64. Die LeapC-Dokumentation führt
 außerdem SDK-Pfade auf Raspberry Pi OS auf, und das offizielle Python-Binding
 kennt Linux ARM. Die dort angegebene Liste vorgefertigter Python-Module für
 Linux ARM umfasst in Version 5.17 Python 3.8 bis 3.11. Daraus folgt noch keine
-bestätigte Kombination aus Raspberry Pi 3B+, dessen 64-Bit-OS, installiertem
-Tracking-Service, konkretem Leap-Modell und unserem Python 3.12-Projekt.
+bestätigte Kombination aus Raspberry Pi 5, dessen 64-Bit-OS, installiertem
+Tracking-Service, konkretem Leap-Modell und unserem Testsystem mit Python 3.13.
 
 Quellen:
 
@@ -87,7 +88,7 @@ Quellen:
    Raspberry Pi OS/ARM-Paketquellen, Runtime und Lizenzbedingungen angibt.
    Keine amd64/Ubuntu-Pakete auf ARM installieren. Die allgemeine Ultraleap-
    Linux-Anleitung nennt Ubuntu x86_64; der Raspberry-Pi-SDK-Pfad allein
-   garantiert nicht, dass der Tracking-Service auf dem Pi 3B+ unterstützt
+   garantiert nicht, dass der Tracking-Service auf dem Pi 5 unterstützt
    wird. EULA und kommerzielle/nichtkommerzielle Nutzungsbedingungen beachten.
 
 5. **Live-SDK-Test durchführen.** Erst wenn Service und offizielle Python-
@@ -138,10 +139,10 @@ Quellen:
 
 ## Pi und neuronaler Kern einrichten
 
-Das vorhandene `requirements-dev.lock` ist der x86_64-Entwicklungsstand. Das
-Skript `scripts/setup.sh` installiert diesen vollständigen Lock und bezieht
-fehlende Daten; weder dieser vollständige Installationsweg noch die
-ARM-Paketkombination sind auf einem Pi 3B+ bestätigt. Daher:
+Die getesteten Paketversionen und lokalen Voraussetzungen für den Pi 5
+stehen in [STATUS.md](../STATUS.md). Der x86_64-Entwicklungsstand in
+`requirements-dev.lock` benötigt auf ARM64 für `ncollpyde` einen Rust-Build,
+wenn die Connectome-Daten direkt auf dem Pi abgerufen werden sollen.
 
 1. Vor einer Installation die tatsächlichen Imports von `snn_brain.py` im
    festgehaltenen Referenz-Checkout prüfen. Prüfen, welche Wheels für
@@ -179,3 +180,55 @@ Installationsskript erfordert, diese erst nach erfolgreichem Versuch erstellen
 und die nachgewiesenen Paketversionen samt Befehlen in `STATUS.md` festhalten.
 Die Sensorwahl bleibt vorläufig; Leap Motion ersetzt nicht automatisch den
 noch zu entscheidenden Abstandssensor oder den schulisch geforderten Aktor.
+
+## Live-Demo mit OpenLeap und dem NeuroHex-Kern
+
+Der experimentelle Einstiegspunkt `python -m neuro_fly.leap_demo` verbindet
+OpenLeap und Mercury mit dem vorhandenen Annäherungsencoder und NeuroHex.
+Er erwartet eine einzelne Hand. Als Eingabe dient die mediane Tiefe
+gültiger Gelenke aus den beiden kalibrierten IR-Bildern. Fehlende,
+mehrdeutige oder veraltete Messwerte sperren die Ausgabe. Die Demo
+protokolliert Refleximpulse über den Mock-Ausgang.
+
+Für den eingerichteten Pi 5 zunächst den Leap mit dem lokalen Gemini-5.17.1-Dienst
+kurz initialisieren und den Dienst vor dem OpenLeap-Start beenden. Der
+USB-Geräteknoten muss für den aktuellen Benutzer schreibbar sein.
+Die virtuelle Umgebung des OpenLeap-Checkouts enthält hier zusätzlich
+Brian2 2.10.1, Cython 3.1.3 und NumPy 2.5.4.
+
+```bash
+cd ~/neuro-fly
+source artifacts/pi5-env.sh
+~/openleap-reference/.venv/bin/python -m neuro_fly.leap_demo \
+  --openleap ~/openleap-reference \
+  --calibration artifacts/openleap/calibration.bin \
+  --seconds 25 --report artifacts/leap-project-mock.json
+```
+
+Für den Annäherungstest eine offene Hand mit der Handfläche zum Sensor
+einige Sekunden im Erfassungsbereich halten, dann zum Sensor bewegen.
+Im Bericht stehen sowohl die gültigen Tiefenwerte als auch der tatsächlich
+berechnete SNN-Ausgang pro Zyklus. Der Versuch ist noch keine
+Abstandskalibrierung oder Messung der Latenz am mechanischen Aktor.
+
+## Start auf dem eingerichteten Pi 5
+
+```bash
+cd ~/neuro-fly
+bash scripts/start_leap_servo.sh
+```
+
+Der Lauf endet mit Strg+C. Das Skript nutzt lokale, nicht versionierte
+Abhängigkeiten unter `artifacts/` und den separaten Checkout
+`~/openleap-reference`. Dazu gehören der Gemini-5.17.1-Dienst,
+gerätebezogene Stereo-Kalibrierung, Mercury-Modelle und die lokal
+kompilierten PIO-Bibliotheken und das Programm `servo-continuous`.
+Ein frischer Git-Checkout enthält diese Dateien nicht und richtet sie
+nicht automatisch ein. Die Kalibrierung gehört zum jeweiligen Leap-Gerät.
+Rohbilder, Lizenzdateien, Bibliotheken und lokale Messberichte unter
+`artifacts/` werden nicht eingecheckt.
+
+Der dauerhafte PIO-Ausgang wurde nach der Reparatur einzeln über den
+Bereich 650–1.090 µs geprüft. Ein längerer gekoppelter Live-Test mit
+Leap und dieser Ausgabe steht noch aus. Der Servo hat keine
+Positionsrückmeldung; beim Start wird die untere Sollposition angesteuert.

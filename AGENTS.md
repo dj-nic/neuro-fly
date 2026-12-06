@@ -2,6 +2,14 @@
 
 Diese Datei gilt für das gesamte Repository `dj-nic/neuro-fly`. Sie ist die verbindliche Einstiegshilfe für neue Coding-Agenten. Lies **vor jeder Änderung** zuerst `README.md`, `STATUS.md`, `CONTRIBUTING.md` und bei Bedarf `docs/UMSETZUNG.md` sowie `docs/PI_3B_PROXY.md`. Prüfe immer den tatsächlichen Codebestand: ältere Planungstexte können überholt sein.
 
+## Aktualisierung zum Testaufbau
+
+Die historischen Planungsangaben unten beschreiben den ursprünglichen Pi-3B+-Stand.
+Der aktuelle Aufbau verwendet einen Pi 5, Leap Motion der ersten Generation und
+einen MG996R an BCM-GPIO18. Maßgeblich für Arbeitsgrenzen, beobachtete Schäden,
+den dauerhaften PWM-Prozess und offene Prüfungen ist [STATUS.md](STATUS.md).
+Servo-Sollwerte bleiben innerhalb 650–1.090 µs.
+
 ## Projektziel
 
 Das Berufsschulprojekt **neuro-fly / FlyBrain Reflex** soll einen biologisch begründeten Fluchtreflex einer Fruchtfliege auf einem **Raspberry Pi 3 Model B+ (1 GB RAM)** demonstrieren:

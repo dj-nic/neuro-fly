@@ -226,7 +226,7 @@ def support_note() -> str:
         return (
             "Linux/ARM: Ultraleap dokumentiert LeapC-Pfade für Raspberry Pi OS und "
             "Python-Bindings für Linux ARM. Die allgemeine Linux-Service-Anleitung "
-            "nennt dagegen Ubuntu 22.04 x86_64. Pi-3B+-Runtime, Controller-Modell "
+            "nennt dagegen Ubuntu 22.04 x86_64. Pi-Runtime, Controller-Modell "
             "und aktuelle Python-Version daher praktisch verifizieren."
         )
     if system == "Linux":
