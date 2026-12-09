@@ -2,6 +2,40 @@
 
 **Mechanikentwurf vom 19.11.2026:** Die [3D-Druckdateien und CAD-Quellen](hardware/NeuroFly/README.md) enthalten einen MG996R-Schwenkarm und einen modularen Sensorträger. Der Aufbau mit MG996R und Pi 5 wurde inzwischen praktisch getestet. Details und verbleibende Prüfungen stehen unten.
 
+## Leap-Zoom · 08.12.2026
+
+Die Browseransicht zeigt einen vergrößerten mittleren Ausschnitt. Die
+Stereoerkennung verwendet weiterhin den bisherigen mittleren Ausschnitt
+und versucht bei fehlender Hand einen engeren mittigen Ausschnitt. Die
+Gelenkpunkte werden für die Triangulation in das volle entzerrte Bild
+zurückgerechnet. Die gespeicherte Stereoaufnahme lieferte weiterhin
+eine Tiefenschätzung von etwa 319 mm. Ein HTTP-Test bestätigte den
+Live-Bildausschnitt mit angeschlossenem Leap, ohne Servo. Eine bessere
+Erkennung bei größerem Handabstand wurde noch nicht live belegt.
+
+## Leap-Liveansicht · 08.12.2026
+
+Das Startskript zeigt die lokale IP-Adresse und den Link zu Port 8765.
+Der integrierte HTTP-Server zeigt die aktuellen IR-Bilder beider Augen
+und stoppt mit dem Programm. Er speichert keine Bilder und ist im lokalen
+Netz ohne Anmeldung erreichbar. Ein Test mit dem echten Leap und
+Mock-Ausgang lieferte ein JPEG über localhost und HTTP 200 über die
+WLAN-IP. Die Handtiefe wurde bei diesem Lauf nicht erkannt. Der Servo
+wurde nicht angesteuert. 37 Unit-Tests bestanden.
+
+## Automatische Leap-Belichtung · 08.12.2026
+
+Der Live-Einstiegspunkt aktiviert standardmäßig die vorhandene
+Auto-Exposure-Regelung von OpenLeap mit einem Startwert von 500 µs.
+Ein explizites `--exposure-us` wählt weiterhin feste Belichtung.
+Im 15-Sekunden-Test mit echtem Leap und Mock-Ausgang kamen 115 Frames
+und drei Tiefenwerte an. Im separaten Treiber-Lauf meldete die Diagnose
+`ae=1` und 8.000 µs, das Regelungsmaximum. Ein Vergleich bei
+wechselnder Raumhelligkeit und ein gekoppelter Servo-Lauf stehen aus.
+Die Regelung nutzt die mittlere IR-Bildhelligkeit und verwirft stark
+abgedunkelte Frames. Das kann bei schnellen Lichtänderungen und hellen
+Bildbereichen die Erkennung beeinflussen.
+
 ## Servo-Diagnose · 01.12.2026
 
 Nach Schäden durch unerwartetes Absinken wurde festgestellt, dass die

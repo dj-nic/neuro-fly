@@ -32,8 +32,13 @@ echo "Leap wird initialisiert ..."
     timeout -k 2 3 ./libtrack_server >"$project_dir/artifacts/gemini-start.log" 2>&1 || true
 ) 2>/dev/null
 echo "Initialisierung abgeschlossen. Strg+C beendet den Lauf."
+for address in $(hostname -I); do
+    if [[ "$address" != *:* ]]; then
+        echo "Leap-Livebild: http://$address:8765/"
+    fi
+done
 exec "$HOME/openleap-reference/.venv/bin/python" -m neuro_fly.leap_demo \
     --openleap "$HOME/openleap-reference" \
     --calibration "$project_dir/artifacts/openleap/calibration.bin" \
-    --seconds 0 --servo-executable "$servo" --temperature-status \
-    --report "$project_dir/artifacts/leap-servo-last.json"
+    --seconds 0 --servo-executable "$servo" --temperature-status --view-port 8765 \
+    --report "$project_dir/artifacts/leap-servo-last.json" "$@"
