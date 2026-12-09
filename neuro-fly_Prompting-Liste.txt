@@ -1,0 +1,34 @@
+﻿neuro-fly / FlyBrain Reflex – Grobe Prompting-Liste
+Stand: 09.12.2026
+
+Rückblickend frei formulierte Beispiele aus den Arbeitsschritten des Projekts.
+Die letzte Spalte beschreibt den jeweiligen Zweck. Einzeldaten und verwendete
+KI-Tools sind für diese Zusammenfassung nicht erfasst (–).
+
+Nr. | Datum | KI-Tool | Beispielprompt | Zweck
+
+Idee und Planung
+01 | – | – | Wir wollen zeigen, wie eine Fliege auf ein näher kommendes Objekt reagiert. Welche Bewegung könnten wir im Klassenraum als Auslöser verwenden, und woran würde das Publikum die Antwort erkennen? | Handbewegung und sichtbaren Servohebel als Demonstration planen.
+02 | – | – | Was genau haben die Forschenden bei MaleCNS kartiert? Erkläre Googles Beitrag so, dass wir verständlich vom biologischen Vorbild zu unserem kleinen Flucht-Schaltkreis kommen. | Datenherkunft und Umfang des Modells erklären.
+03 | – | – | Teile die Arbeit für drei Leute auf. Was können wir schon am Laptop testen, während der Raspberry Pi und die Bauteile noch fehlen? | Arbeitspakete und Abhängigkeiten festlegen.
+04 | – | – | Wir können Handtracking, Ultraschall oder einen ToF-Sensor ausprobieren. Welche Wahl erlaubt uns, eine schnelle Annäherung von einer Hand zu unterscheiden, die einfach nur nah am Sensor bleibt? | Messverfahren und Aufwand für die Auswertung vergleichen.
+
+Entwurf und Programmierung
+05 | – | – | Geh mit uns einen Aufruf von NeuroHex durch. Welche Eingabe erwartet das Modell, wo kommen die Verbindungsdaten her und welchen Rückgabewert können wir für den Motor verwenden? | Schnittstelle zum vorhandenen Modell verstehen.
+06 | – | – | Zeichne den Programmablauf für einen Messzyklus. Zeige auch den Zweig für den Fall, dass das letzte Handbild zu alt ist. | Programmablauf und Fehlerverhalten entwerfen.
+07 | – | – | Wir bekommen Handpositionen in unregelmäßigen Abständen. Wie würdest du Richtung und Geschwindigkeit schätzen und verhindern, dass leichtes Zittern ständig einen Reiz erzeugt? | Zeitstempel, Glättung und Normierung auf 0 bis 1 ausarbeiten.
+08 | – | – | Wie schneiden wir die Python-Module zu, damit im Test eine gespeicherte Messfolge einspringen kann und der Modellcode derselbe bleibt? | Sensor, Modell und Ausgabe getrennt testbar machen.
+09 | – | – | Schau im Code nach, ob jeder neue Servobefehl vom Fluchtwert des Netzes abhängt. Wo könnte versehentlich ein direkter Weg vom Abstand zum Motor entstehen? | Die zentrale Projektanforderung im Code überprüfen.
+10 | – | – | Unser Servo darf nur zwischen 650 und 1.090 Mikrosekunden angesteuert werden. Spiel an drei Fluchtwerten durch, welches Ziel entsteht und wann der Hebel wieder zurückfahren soll. | Begrenzung, Haltezeit und Rückkehr prüfen.
+
+Hardware, Tests und Fehlersuche
+11 | – | – | Der Leap Motion wird auf dem Pi 5 als USB-Gerät angezeigt. Was prüfen wir als Nächstes, bis wir zwei aktuelle Bilder und daraus eine plausible Handtiefe haben? | USB-Erkennung, Bildempfang und Tiefenschätzung einzeln prüfen.
+12 | – | – | Der Hebel zittert. Wie grenzen wir am aufgebauten Gerät ein, ob das Haltesignal unterbrochen wird oder ob die Versorgung Probleme macht? | Separaten Servotest und Beobachtung am Hebel vorbereiten.
+13 | – | – | Entwirf eine kleine Testtabelle für ruhende Hand, Annäherung und ausbleibende Bilder. Was sehen wir im Log, und für welche Aussage müssen wir den echten Hebel beobachten? | Erwartete Ergebnisse für Software- und Hardwaretests festhalten.
+14 | – | – | Im Benchmark stehen 20 ms Modellzeit und durchschnittlich 98,2 ms Rechenzeit für weitere Schritte bei warmem Cache. Wie erklären wir die Zahlen, und welche Messung fehlt für die Reaktionszeit des Aufbaus? | Laufzeitdaten auswerten und eine Messung vom Reiz bis zur Bewegung planen.
+
+Dokumentation und Vorführung
+15 | – | – | Lies README und Projektstatus wie jemand, der unseren Aufbau nachbauen will. Wo könnte man die alte Planung mit Pi 3B+ mit dem getesteten Pi 5 verwechseln? | Dokumentation auf widersprüchliche Hardwareangaben prüfen.
+16 | – | – | Ordne Daten, Bibliotheken und eigene Module ihren Quellen zu. Zeige an der Filterung oder der Servosteuerung ein konkretes Beispiel für unsere Eigenleistung. | Quellenangaben und Kennzeichnung im Code vorbereiten.
+17 | – | – | Entwirf eine Folie, auf der die Klasse einer einzigen Handbewegung folgen kann: Was sieht der Sensor, was berechnet der Pi und was tut der Hebel? | Den Weg vom Sensor bis zum Aktor anschaulich darstellen.
+18 | – | – | Plane einen zwölfminütigen Vortrag zu dritt. Gib jedem einen zusammenhängenden Teil, formuliere zwei Übergaben und lass im letzten Teil Zeit für die Vorführung. | Sprechernotizen, Zeitplanung und Ablauf der Demo abstimmen.
