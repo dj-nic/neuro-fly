@@ -1,6 +1,7 @@
 """Feed live OpenLeap stereo hand depth into the NeuroHex demo with mock output."""
 
 import argparse
+from contextlib import nullcontext
 from dataclasses import asdict
 import json
 import os
@@ -15,6 +16,7 @@ from types import SimpleNamespace
 
 from .brain import DEFAULT_REFERENCE, NeuroHexBrainAdapter
 from .interfaces import DistanceSample
+from .live_view import LiveView
 from .output import MockOutput, PulseController, SafetyConfig
 from .pipeline import Pipeline, run_pipeline
 from .sensor import ApproachConfig, ApproachEncoder
@@ -48,14 +50,17 @@ class StereoDepth:
         for index, name in enumerate(("left", "right")):
             eye = self.np.ascontiguousarray(raw[:, index::2])
             image = self.undistort(eye, self.cameras[name])
-            # The live setup uses the centered region validated with the Pi camera.
-            x, y, width, height = 200, 35, 235, 160
-            _, info = self.run(self.detector, self.keypoints,
-                               image[y:y + height, x:x + width], self.args)
-            joints = info.get("joints", [])
-            for hand in joints:
-                hand["pts"] = [(point[0] + x, point[1] + y)
-                               for point in hand["pts"]]
+            # Try the original region first, then zoom further into the centre.
+            # Coordinates must be restored before stereo triangulation.
+            for x, y, width, height in ((200, 35, 235, 160), (240, 65, 160, 115)):
+                _, info = self.run(self.detector, self.keypoints,
+                                   image[y:y + height, x:x + width], self.args)
+                joints = info.get("joints", [])
+                if joints:
+                    for hand in joints:
+                        hand["pts"] = [(point[0] + x, point[1] + y)
+                                       for point in hand["pts"]]
+                    break
             # Two hands make stereo pairing ambiguous.
             if len(joints) == 1:
                 self.single_hand_frames[name] += 1
@@ -73,8 +78,11 @@ class StereoDepth:
 class LiveDistanceSensor:
     """Read the newest measured hand depth. Missing/stale input inhibits output."""
 
-    def __init__(self, stream, estimator: StereoDepth, duration_s: float) -> None:
+    def __init__(self, stream, estimator: StereoDepth, duration_s: float,
+                 view: LiveView | None = None) -> None:
         self.stream = stream
+        self.view = view
+        self.last_view_time = 0.0
         self.estimator = estimator
         self.deadline = time.monotonic() + duration_s if duration_s else float("inf")
         self.latest = DistanceSample(None, time.monotonic(), False)
@@ -97,6 +105,16 @@ class LiveDistanceSensor:
                 if len(pixels) != 307200:
                     raise EOFError("incomplete OpenLeap stereo frame")
                 timestamp = time.monotonic()
+                if self.view and timestamp - self.last_view_time >= 0.3:
+                    import cv2
+                    raw = self.estimator.np.frombuffer(pixels, self.estimator.np.uint8).reshape(240, 1280)
+                    left = raw[35:195, 400:870:2]
+                    right = raw[35:195, 401:871:2]
+                    stereo = self.estimator.np.hstack((left, right))
+                    ok, jpeg = cv2.imencode(".jpg", stereo, [cv2.IMWRITE_JPEG_QUALITY, 75])
+                    if ok:
+                        self.view.publish(jpeg.tobytes(), timestamp)
+                        self.last_view_time = timestamp
                 depth = self.estimator.measure(pixels)
                 self.frames += 1
                 self.depth_frames += depth is not None
@@ -312,15 +330,19 @@ def main() -> None:
     parser.add_argument("--calibration", required=True, type=Path)
     parser.add_argument("--reference", type=Path, default=DEFAULT_REFERENCE)
     parser.add_argument("--seconds", type=int, default=20, metavar="SECONDS (0 = unlimited)")
-    parser.add_argument("--exposure-us", type=int, default=500)
+    parser.add_argument("--exposure-us", type=int, default=None,
+                        help="fixed exposure in microseconds (default: automatic)")
     parser.add_argument("--full-scale-rate", type=float, default=0.6)
     parser.add_argument("--servo-executable", type=Path)
     parser.add_argument("--temperature-status", action="store_true")
+    parser.add_argument("--view-port", type=int, help="serve live IR view on this port")
     parser.add_argument("--report", required=True, type=Path)
     args = parser.parse_args()
+    if args.view_port is not None and not 1 <= args.view_port <= 65535:
+        parser.error("--view-port must be between 1 and 65535")
     if args.seconds < 0:
         parser.error("--seconds must be nonnegative")
-    if not 100 <= args.exposure_us <= 1000:
+    if args.exposure_us is not None and not 100 <= args.exposure_us <= 1000:
         parser.error("--exposure-us must lie between 100 and 1000")
 
     repo = args.openleap.resolve()
@@ -330,13 +352,18 @@ def main() -> None:
     brain.step(0.0)
     output = MockOutput()
     driver_log = open(args.report.parent / "openleap-driver.log", "a") if args.temperature_status else None
-    with subprocess.Popen([repo / "rust-driver/target/release/openleap", "stream",
+    view = LiveView(args.view_port) if args.view_port else None
+    with view or nullcontext(), subprocess.Popen([repo / "rust-driver/target/release/openleap", "stream",
                            repo / "rust-driver/bringup_seq.txt"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=driver_log,
                           start_new_session=True) as driver:
-        driver.stdin.write(f"exp {args.exposure_us}\n".encode("ascii"))
+        if args.exposure_us is None:
+            # exp sets the initial value and disables AE; enable AE afterwards.
+            driver.stdin.write(b"exp 500\nae 1\n")
+        else:
+            driver.stdin.write(f"exp {args.exposure_us}\n".encode("ascii"))
         driver.stdin.close()
-        sensor = LiveDistanceSensor(driver.stdout, estimator, args.seconds)
+        sensor = LiveDistanceSensor(driver.stdout, estimator, args.seconds, view)
         reader = threading.Thread(target=sensor.capture, daemon=True)
         reader.start()
         try:
@@ -365,6 +392,7 @@ def main() -> None:
                 driver_log.close()
     report = dict(scope="live Leap stereo depth and real NeuroHex with servo" if args.servo_executable else "live Leap stereo depth and real NeuroHex with mock output",
                   reference_commit=brain.reference_commit, frames=sensor.frames,
+                  exposure_mode="automatic" if args.exposure_us is None else "fixed",
                   exposure_us=args.exposure_us, full_scale_rate_per_s=args.full_scale_rate, single_hand_frames=estimator.single_hand_frames,
                   depth_frames=sensor.depth_frames, triggers=controller.trigger_count,
                   cycle_overruns=overruns, cycles=[asdict(cycle) for cycle in cycles])

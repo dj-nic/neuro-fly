@@ -232,3 +232,36 @@ Der dauerhafte PIO-Ausgang wurde nach der Reparatur einzeln über den
 Bereich 650–1.090 µs geprüft. Ein längerer gekoppelter Live-Test mit
 Leap und dieser Ausgabe steht noch aus. Der Servo hat keine
 Positionsrückmeldung; beim Start wird die untere Sollposition angesteuert.
+
+### Belichtung
+
+Das Startskript aktiviert standardmäßig die automatische Belichtung
+des OpenLeap-Treibers. Sie beginnt bei 500 µs und passt den Wert anhand
+der mittleren IR-Bildhelligkeit an. Die Diagnosen des Treibers stehen in
+`artifacts/openleap-driver.log`. Dort zeigen `ae=1` und `exp=...us`
+den Automatikmodus und die jeweils ausgegebene Belichtungszeit.
+
+Für einen Vergleich kann ein fester Wert gewählt werden:
+
+```bash
+bash scripts/start_leap_servo.sh --exposure-us 500
+```
+
+Der Treiber regelt die mittlere Helligkeit des gesamten Bildes, nicht
+gezielt die Hand. Seine Automatik verwirft sehr dunkle Bilder als mögliche
+LED-Aus-Frames. Bei abrupten Helligkeitsänderungen und heller Bildumgebung
+kann die Handerkennung daher trotzdem schwanken.
+
+### Livebild im Browser
+
+Das Startskript zeigt beim Start für jede IPv4-Adresse einen Link wie
+`http://192.168.178.91:8765/` an. Die Seite zeigt vergrößerte mittlere
+Bildbereiche beider IR-Kameras nebeneinander und aktualisiert das Bild
+automatisch. Die Erkennung nutzt entzerrte Bilder und prüft bei Bedarf
+zusätzlich einen engeren mittigen Ausschnitt. Hände außerhalb des Ausschnitts
+können unentdeckt bleiben. Die Seite ist während des Laufs über das lokale
+Netzwerk erreichbar und hat keine Anmeldung.
+Beim Beenden wird der Webserver geschlossen. Der Aufruf des regulären
+Startskripts startet auch den Servo. Für einen kameraseitigen Test ohne
+Servo kann `python -m neuro_fly.leap_demo` mit `--view-port 8765`
+und ohne `--servo-executable` gestartet werden.
