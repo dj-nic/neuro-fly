@@ -1,5 +1,15 @@
 # Projektstand und offene Aufgaben
 
+**Projektvorstellung:** Eine PowerPoint für eine FAE-Klasse fasst den dokumentierten
+Aufbau, den Datenfluss, die Tests und die offenen Prüfungen zusammen. Die erweiterte
+Fassung erläutert zusätzlich die Entstehung des MaleCNS-Konnektoms und den Weg vom
+Sensor zum Aktor. Die nach Bewertungsbogen überarbeitete Fassung enthält eine
+Einstiegsfrage, eine Ablaufgrafik, eine Platzhalterfolie für ein noch
+bereitzustellendes Demo-Video und Sprecher-Notizen mit einer Aufteilung auf drei
+vortragende Personen. Eine weitere Fassung ergänzt die Kursvorgaben zu Zeitplan,
+Anschlussübersicht, Eigen- und Fremdanteilen sowie Tests und ist auf einen Vortrag
+von 10–15 Minuten ausgelegt. Das Demo-Video liegt noch nicht im Repository.
+
 **Mechanikentwurf vom 19.11.2026:** Die [3D-Druckdateien und CAD-Quellen](hardware/NeuroFly/README.md) enthalten einen MG996R-Schwenkarm und einen modularen Sensorträger. Der Aufbau mit MG996R und Pi 5 wurde inzwischen praktisch getestet. Details und verbleibende Prüfungen stehen unten.
 
 ## Servo-Diagnose · 01.12.2026
