@@ -441,3 +441,7 @@ eingegrenzt. Gegenüber den zuvor getesteten 620–1.120 µs bleiben so an
 beiden Enden 30 µs zusätzliche Reserve. Sowohl der Python-Controller
 als auch das PIO-Programm verwenden die neuen Grenzen. Die geänderten
 Positionen sind noch nicht am Aufbau beobachtet worden.
+
+## Vortrag vom 11.12.2026
+
+Die Datei neuro-fly_Projektvorstellung_Kursauftrag_ueberarbeitet.pptx umfasst 14 Vortragsfolien mit Notizen fuer drei Personen und einem Zeitbudget von 12 Minuten. Das Demo-Video steht noch aus.
